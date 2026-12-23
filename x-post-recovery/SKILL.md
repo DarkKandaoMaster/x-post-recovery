@@ -11,8 +11,6 @@ description: 找回用户自己删掉的 X（Twitter）帖子：从本机 Edge /
 
 需要 Python 3.9+，只有出图要装 `playwright` 包（用本机 Edge / Chrome，不用 `playwright install`）。
 
-只在 Windows 的 Edge 上实测过；Chrome 和 Mac 按默认路径写的，没跑过。
-
 ## 流程
 
 ### 1. 找 ID 和原文
@@ -41,6 +39,8 @@ python <skill>/scripts/fetch_public.py <ID> --out <out>
 ```
 
 对目标 ID 跑一次确认已删，再对用户另一条还在的帖子跑，拿到昵称、头像、认证状态。跟帖和被引用的帖子也这样取。结果在 `<out>/<ID>/`，其中 `post.json` 可以直接出图，也可以当模板改。
+
+接口连不上时，用无头 Edge / Chrome 打开 `https://platform.twitter.com/embed/Tweet.html?id=<ID>`，截取页面发出的 `tweet-result` 响应，里面有正文、昵称、头像、图片地址和点赞数；已删的帖子返回 `TweetTombstone`。
 
 ### 3. 找互动数据（仅 Windows，可选）
 
@@ -93,6 +93,6 @@ python <skill>/scripts/render_post.py <out>/post.json --out <out>/还原_深色.
 
 | 做法 | 结果 |
 |---|---|
-| `cdn.syndication.twimg.com/tweet-result` | 对还在的帖子也返回 403 |
+| 直接请求 `cdn.syndication.twimg.com/tweet-result` | 对还在的帖子也返回 403，要通过上面的嵌入页取 |
 | 无头浏览器直接打开 x.com | 被拒绝，不要硬绕，用本地模板重画 |
 | 搜 Edge 的磁盘缓存、IndexedDB、Service Worker 缓存 | 没搜到帖子数据；`Cache_Data` 的 `index`、`data_*` 当时被浏览器占用，没读到 |
